@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#fff7fb" />
+<title>称号ガチャ：家計ヒーローコレクション</title>
+<style>
+  :root{
+    --bgA:#fff7fb;
+    --bgB:#f6fbff;
+    --ink:#15162a;
+    --muted: rgba(21,22,42,.62);
+    --card: rgba(255,255,255,.72);
+    --stroke: rgba(21,22,42,.12);
+    --shadow: 0 18px 60px rgba(21,22,42,.12);
+    --good:#22c55e;
+    --bad:#ef4444;
+    --warn:#f59e0b;
+    --a:#6d28d9;
+    --b:#0ea5e9;
+    --c:#f43f5e;
+    --radius: 22px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Segoe UI", Roboto, Arial;
+    color:var(--ink);
+    background:
+      radial-gradient(1000px 700px at 12% 15%, rgba(109,40,217,.14), transparent 62%),
+      radial-gradient(900px 650px at 92% 10%, rgba(14,165,233,.14), transparent 58%),
+      radial-gradient(950px 700px at 50% 92%, rgba(244,63,94,.12), transparent 60%),
+      linear-gradient(180deg, var(--bgA), var(--bgB));
+    overflow-x:hidden;
+  }
+  /* sparkles */
+  body:before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      radial-gradient(rgba(21,22,42,.12) 1px, transparent 2px),
+      radial-gradient(rgba(21,22,42,.08) 1px, transparent 2px);
+    background-size: 28px 28px, 44px 44px;
+    background-position: 0 0, 10px 18px;
+    opacity:.18;
+    pointer-events:none;
+    mask-image: radial-gradient(900px 600px at 50% 10%, rgba(0,0,0,1), rgba(0,0,0,.25) 58%, transparent 100%);
+  }
+
+  .wrap{
+    max-width: 980px;
+    margin:0 auto;
+    padding: 18px 14px 26px;
+    padding-top: calc(18px + env(safe-area-inset-top));
+    padding-bottom: calc(26px + env(safe-area-inset-bottom));
+  }
+  .hero{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+    padding: 14px 14px;
+    background: rgba(255,255,255,.58);
+    border:1px solid rgba(21,22,42,.10);
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  h1{margin:0; font-size:18px; font-weight:1000; letter-spacing:.01em; line-height:1.2}
+  .sub{margin-top:6px; color:var(--muted); font-size:12.5px; line-height:1.45}
+  .badge{
+    display:inline-flex; align-items:center; gap:8px;
+    padding: 10px 12px;
+    border-radius: 999px;
+    border:1px solid rgba(21,22,42,.12);
+    background: rgba(255,255,255,.70);
+    font-size: 12px;
+    color: var(--muted);
+    white-space:nowrap;
+  }
+  .badge b{color:var(--ink)}
+  .kpis{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap:10px;
+    margin-top: 12px;
+  }
+  .kpi{
+    background: rgba(255,255,255,.62);
+    border:1px solid rgba(21,22,42,.10);
+    border-radius: var(--radius);
+    padding: 12px;
+    box-shadow: 0 12px 36px rgba(21,22,42,.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .kpi .label{font-size:11.5px; color: var(--muted)}
+  .kpi .value{margin-top:6px; font-weight: 1000; font-size: 20px; font-variant-numeric: tabular-nums}
+  .kpi .value small{font-size:12px; color: var(--muted); font-weight: 800}
+  .grid{
+    display:grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  @media (max-width: 860px){ .grid{grid-template-columns:1fr} .kpis{grid-template-columns:1fr 1fr} }
+
+  .card{
+    background: rgba(255,255,255,.62);
+    border:1px solid rgba(21,22,42,.10);
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    overflow:hidden;
+  }
+  .cardHead{padding: 14px 14px 0; display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .cardHead h2{margin:0; font-size:14px; letter-spacing:.02em}
+  .cardBody{padding: 12px 14px 14px}
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+  .btn{
+    border:1px solid rgba(21,22,42,.12);
+    background: rgba(255,255,255,.78);
+    color: var(--ink);
+    padding: 12px 12px;
+    border-radius: 16px;
+    font-weight: 1000;
+    letter-spacing:.02em;
+    cursor:pointer;
+    touch-action: manipulation;
+    user-select:none;
+    -webkit-user-select:none;
+    transition: transform .05s ease, filter .15s ease;
+  }
+  .btn:active{transform: scale(.99)}
+  .btn.primary{
+    background: linear-gradient(135deg, rgba(34,197,94,.22), rgba(14,165,233,.14));
+    border-color: rgba(34,197,94,.30);
+  }
+  .btn.danger{
+    background: linear-gradient(135deg, rgba(239,68,68,.22), rgba(245,158,11,.10));
+    border-color: rgba(239,68,68,.28);
+  }
+  .btn.ghost{
+    background: rgba(255,255,255,.58);
+    font-weight: 900;
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+  .btn:disabled{opacity:.55; cursor:not-allowed}
+
+  .qBox{
+    border:1px solid rgba(21,22,42,.10);
+    background: rgba(255,255,255,.72);
+    border-radius: 22px;
+    padding: 14px;
+  }
+  .qBadge{
+    display:inline-flex; align-items:center; gap:8px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    border:1px solid rgba(21,22,42,.10);
+    background: rgba(255,255,255,.70);
+    font-size: 12px; color: var(--muted);
+  }
+  .qText{margin:10px 0 0; font-size: 16.5px; font-weight: 1000; line-height:1.45}
+  .meta{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+  .tag{
+    font-size: 12px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    border:1px solid rgba(21,22,42,.10);
+    background: rgba(255,255,255,.75);
+    color: var(--muted);
+  }
+  .tag b{color:var(--ink)}
+  .actions{display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:12px}
+  @media (max-width: 420px){ .actions{grid-template-columns:1fr} }
+
+  .divider{height:1px; background: rgba(21,22,42,.10); margin: 12px 0}
+  .small{font-size: 12px; color: var(--muted); line-height: 1.55}
+  .mono{font-variant-numeric: tabular-nums}
+
+  /* Gacha modal */
+  .overlay{
+    position:fixed; inset:0;
+    background: rgba(20,22,41,.22);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding: 18px 14px;
+    z-index: 50;
+  }
+  .modal{
+    width:min(560px, 100%);
+    border-radius: 26px;
+    background: rgba(255,255,255,.86);
+    border:1px solid rgba(21,22,42,.12);
+    box-shadow: 0 28px 120px rgba(21,22,42,.20);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    overflow:hidden;
+  }
+  .modalHead{
+    padding: 14px 14px 0;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .modalHead b{font-weight:1000}
+  .modalBody{padding: 12px 14px 14px}
+  .orb{
+    height: 240px;
+    border-radius: 22px;
+    border:1px solid rgba(21,22,42,.10);
+    background:
+      radial-gradient(200px 140px at 30% 25%, rgba(109,40,217,.18), transparent 55%),
+      radial-gradient(210px 150px at 70% 35%, rgba(14,165,233,.18), transparent 55%),
+      radial-gradient(210px 150px at 50% 75%, rgba(244,63,94,.14), transparent 55%),
+      linear-gradient(180deg, rgba(255,255,255,.80), rgba(255,255,255,.66));
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .orb:before{
+    content:"";
+    position:absolute; inset:-40%;
+    background: conic-gradient(from 180deg, rgba(109,40,217,.18), rgba(14,165,233,.18), rgba(244,63,94,.16), rgba(109,40,217,.18));
+    animation: spin 2.6s linear infinite;
+    opacity:.55;
+  }
+  @keyframes spin{to{transform: rotate(360deg)}}
+  .reveal{
+    position:relative;
+    width: min(420px, 92%);
+    border-radius: 22px;
+    border:1px solid rgba(21,22,42,.10);
+    background: rgba(255,255,255,.86);
+    padding: 14px;
+    text-align:center;
+    box-shadow: 0 18px 50px rgba(21,22,42,.10);
+    transform: translateY(6px) scale(.98);
+    opacity:0;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .reveal.show{opacity:1; transform: translateY(0) scale(1)}
+  .rarity{
+    display:inline-flex; align-items:center; gap:8px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    border:1px solid rgba(21,22,42,.10);
+    background: rgba(255,255,255,.74);
+    font-size:12px; color: var(--muted);
+  }
+  .rarity i{width:10px;height:10px;border-radius:999px;display:inline-block}
+  .name{margin-top:10px; font-weight:1000; font-size: 18px}
+  .desc{margin-top:8px; color: var(--muted); font-size: 12.5px; line-height: 1.55}
+  .inv{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 520px){ .inv{grid-template-columns:1fr} }
+  .invCard{
+    border:1px solid rgba(21,22,42,.10);
+    background: rgba(255,255,255,.76);
+    border-radius: 18px;
+    padding: 12px;
+  }
+  .invTop{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .invTop b{font-weight:1000}
+  .invTop .mini{font-size:12px; color: var(--muted)}
+  .invDesc{margin-top:8px; font-size: 12px; color: var(--muted); line-height:1.55}
+  .toast{
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: min(660px, calc(100% - 28px));
+    border:1px solid rgba(21,22,42,.14);
+    background: rgba(255,255,255,.90);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 18px;
+    padding: 12px 12px;
+    box-shadow: 0 18px 70px rgba(21,22,42,.18);
+    opacity:0;
+    pointer-events:none;
+    transition: opacity .18s ease, transform .18s ease;
+    z-index: 60;
+  }
+  .toast.show{opacity:1; transform: translateX(-50%) translateY(-6px)}
+  .toast .tTitle{font-weight: 1000; font-size: 13.5px}
+  .toast .tBody{margin-top:6px; font-size: 12px; color: var(--muted); line-height: 1.5}
+</style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="称号ガチャ">
+
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <h1>称号ガチャ：家計ヒーローコレクション</h1>
+      <div class="sub">
+        60秒の判断バトルで<b>コイン</b>を稼ぐ → ガチャで<b>称号</b>を引いてコレクション。<br>
+        称号は保存される（この端末のブラウザに記録）。
+      </div>
+    </div>
+    <div class="badge" id="modeBadge">難易度：<b>ノーマル</b></div>
+    <button class="btn ghost" id="pwaInstallBtn" style="display:none">＋ ホームに追加</button>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><div class="label">スコア</div><div class="value mono" id="score">0</div></div>
+    <div class="kpi"><div class="label">残り時間</div><div class="value mono" id="time">60<small>秒</small></div></div>
+    <div class="kpi"><div class="label">コイン</div><div class="value mono" id="coin">0</div></div>
+    <div class="kpi"><div class="label">所持称号</div><div class="value mono" id="owned">0</div></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <div class="cardHead">
+        <h2>操作（タップ）</h2>
+        <div class="row">
+          <button class="btn ghost" id="btnReset">リセット</button>
+        </div>
+      </div>
+      <div class="cardBody">
+        <div class="row" style="justify-content:space-between; align-items:flex-start">
+          <div class="small" style="flex:1; min-width:240px">
+            <b>ルール</b><br>
+            ・正解：+10 / コイン+1（連続正解でコイン+1追加）<br>
+            ・不正解：-6（コイン増えない）<br>
+            ・スキップ：-2（コイン+0）<br>
+            ・ゲーム後：コインを使ってガチャ（1回=5コイン / 10連=45コイン）
+          </div>
+          <div class="row">
+            <button class="btn" id="diffEasy">イージー</button>
+            <button class="btn primary" id="diffNormal">ノーマル</button>
+            <button class="btn" id="diffHard">ハード</button>
+            <button class="btn danger" id="btnStart">スタート</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="qBox" id="qBox" style="display:none">
+          <div class="qBadge">🧾 問題 <span class="mono" id="qNum">1</span></div>
+          <div class="qText" id="qText">—</div>
+          <div class="meta">
+            <div class="tag">価格：<b class="mono" id="qPrice">—</b></div>
+            <div class="tag">種類：<b id="qType">—</b></div>
+            <div class="tag">状況：<b id="qCtx">—</b></div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="btnBuy">買う</button>
+            <button class="btn danger" id="btnStop">やめる</button>
+          </div>
+          <div class="row" style="margin-top:10px; justify-content:space-between">
+            <button class="btn ghost" id="btnSkip">スキップ</button>
+            <div class="small">合言葉：未来の自分が感謝する？</div>
+          </div>
+        </div>
+
+        <div class="qBox" id="endBox" style="display:none">
+          <div style="font-weight:1000">結果</div>
+          <div class="small" style="margin-top:8px; line-height:1.7">
+            スコア：<b class="mono" id="rScore">0</b>　
+            正解：<b class="mono" id="rOk">0</b>　
+            ミス：<b class="mono" id="rNg">0</b>　
+            最大連続：<b class="mono" id="rStreak">0</b><br>
+            ガチャ用コイン：<b class="mono" id="rCoin">0</b>
+          </div>
+          <div class="divider"></div>
+          <div class="row">
+            <button class="btn primary" id="btnGacha1">ガチャ 1回（5）</button>
+            <button class="btn primary" id="btnGacha10">10連（45）</button>
+            <button class="btn ghost" id="btnClearInv">称号リセット</button>
+          </div>
+          <div class="divider"></div>
+          <div class="small" id="endTip">—</div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="cardHead">
+        <h2>称号コレクション</h2>
+        <div class="badge"><b id="rarityHint">R/SR/SSR</b></div>
+      </div>
+      <div class="cardBody">
+        <div class="small">
+          ・R：日常の堅実<br>
+          ・SR：習慣の最適化<br>
+          ・SSR：家計マスター
+        </div>
+        <div class="divider"></div>
+        <div class="inv" id="inv"></div>
+        <div class="divider"></div>
+        <div class="small">
+          <b>下の改善提案</b><br>
+          ・固定費は“毎月自動で削る敵” → 1個切るだけで勝ち続ける<br>
+          ・ご褒美は“予算化”で罪悪感ゼロ<br>
+          ・迷ったら“24時間置く”で衝動を冷ます
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="ガチャ結果">
+    <div class="modalHead">
+      <b>ガチャ結果</b>
+      <button class="btn ghost" id="btnClose">閉じる</button>
+    </div>
+    <div class="modalBody">
+      <div class="orb" id="orb">
+        <div class="reveal" id="reveal">
+          <div class="rarity" id="rarity"><i></i><span>—</span></div>
+          <div class="name" id="titleName">—</div>
+          <div class="desc" id="titleDesc">—</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="row" style="justify-content:space-between">
+        <div class="small">※ 同じ称号が出たら「所持数」が増える</div>
+        <button class="btn primary" id="btnAgain">もう1回引く</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <div class="tTitle" id="tTitle">—</div>
+  <div class="tBody" id="tBody">—</div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  const BANK = [
+    {type:"固定費", ctx:"毎月", price:980,  text:"使ってない動画サブスク、今月も自動更新。", decision:"stop", why:"使ってない固定費は最優先で切る。"},
+    {type:"固定費", ctx:"毎月", price:3000, text:"使ってないジム会費。『いつか行く』が3ヶ月続く。", decision:"stop", why:"『いつか』は来ない。必要なら再開できる。"},
+    {type:"食費", ctx:"今", price:680,  text:"コンビニ新作スイーツ。今日は特に頑張ってない。", decision:"stop", why:"ご褒美が習慣化すると固定費化する。"},
+    {type:"食費", ctx:"今", price:1180, text:"外食だけど、今日は家に食材がない（帰宅遅い）。", decision:"buy", why:"代替がないならOK。無理して後で高くつくより良い。"},
+    {type:"ご褒美", ctx:"今", price:1500, text:"疲れMAX。気分転換のカフェで回復したい。", decision:"buy", why:"回復の小出費はパフォーマンス投資。"},
+    {type:"買い物", ctx:"今", price:2200, text:"セールのTシャツ。似た服がクローゼットに多い。", decision:"stop", why:"安いからは理由にならない。"},
+    {type:"交通", ctx:"今", price:1200, text:"タクシー。歩ける距離だが面倒。", decision:"stop", why:"面倒だけの支出は積み上がる。"},
+    {type:"メンテ", ctx:"今", price:6000, text:"車の定期点検。安全に関わる。", decision:"buy", why:"安全/故障予防は長期で安くつく。"},
+    {type:"仕事", ctx:"今", price:1600, text:"仕事に直結する本。今月中に活かす予定あり。", decision:"buy", why:"回収イメージがある学びは投資。"},
+    {type:"趣味", ctx:"今", price:9800, text:"趣味の道具。使う日が未定で勢いで欲しい。", decision:"stop", why:"計画のない趣味出費は寝かしがち。", hard:1},
+    {type:"交際費", ctx:"今夜", price:4500, text:"気が進まない飲み会。断っても問題ない。", decision:"stop", why:"目的が薄い交際費は削りやすい。"},
+    {type:"子育て", ctx:"週末", price:7800, text:"家族写真スタジオ。今しかない年齢の写真。", decision:"buy", why:"今しかない体験は後悔コストを減らす。", hard:1},
+    {type:"サブスク", ctx:"毎月", price:1480, text:"音楽サブスク。毎日使う生活のBGM。", decision:"buy", why:"頻度が高い固定費は価値がある。"},
+    {type:"サブスク", ctx:"毎月", price:1480, text:"音楽サブスク。週1以下。無料版でも困らない。", decision:"stop", why:"頻度が低いなら削ってOK。", hard:1},
+    {type:"投資", ctx:"今", price:0, text:"臨時収入。全部使わず一部を投資に回す？", decision:"buy", why:"使い切らない選択は未来の保険。"},
+    {type:"食費", ctx:"今", price:2200, text:"デリバリー。冷蔵庫に食材があるが料理が面倒。", decision:"stop", why:"食材があるならまず消化。捨てコストも防げる。"},
+    {type:"家電", ctx:"今", price:19800, text:"時短家電。毎日30分短縮できそう。", decision:"buy", why:"時短が確実に毎日効くなら元が取れる。"},
+  ];
+
+  // --- Gacha pool ---
+  const TITLES = [
+    // R
+    {rar:"R", name:"固定費スナイパー", desc:"見えない固定費を見つけて撃ち抜く。『未使用サブスク』に強い。"},
+    {rar:"R", name:"コンビニ封印士", desc:"“つい買い”の小型浪費を封印する。週単位で効く。"},
+    {rar:"R", name:"月割り計算マン", desc:"高額は月割りで見る。冷静さ+10。"},
+    {rar:"R", name:"24時間ルール守護者", desc:"衝動買いを一晩寝かす。勝率が上がる。"},
+    {rar:"R", name:"家計メモ職人", desc:"迷いをメモに逃がす。翌日判断が冴える。"},
+    // SR
+    {rar:"SR", name:"ご褒美設計士", desc:"ご褒美を予算化して、罪悪感ゼロで回復する。"},
+    {rar:"SR", name:"固定費カッター", desc:"毎月の“自動損失”を切る。家計の伸びが速い。"},
+    {rar:"SR", name:"代替案ハンター", desc:"中古/レンタル/サブスクを瞬時に提案。出費を小さく。"},
+    {rar:"SR", name:"未来保険マン", desc:"臨時収入を使い切らない。精神安定度が上がる。"},
+    // SSR
+    {rar:"SSR", name:"家計アーチメイジ", desc:"固定費・大物・小物を最適順で整理。年間で大勝ち。"},
+    {rar:"SSR", name:"浪費魔王キラー", desc:"“習慣化浪費”を根絶。家計のHPが永続で増える。"},
+    {rar:"SSR", name:"キャッシュフロー錬金術師", desc:"収入源も支出も整える。お金の不安が薄れる。"},
+  ];
+
+  const rarityColor = {
+    R: {dot:"#22c55e", label:"R（堅実）"},
+    SR:{dot:"#0ea5e9", label:"SR（習慣最適）"},
+    SSR:{dot:"#6d28d9", label:"SSR（家計マスター）"},
+  };
+
+  const state = {
+    running:false,
+    mode:"normal",
+    t:60,
+    timer:null,
+    score:0,
+    coin:0,
+    streak:0,
+    maxStreak:0,
+    ok:0,
+    ng:0,
+    qn:0,
+    pool:[],
+    cur:null,
+    inv:{} // name -> {rar, desc, count}
+  };
+
+  function loadInv(){
+    try{
+      const raw = localStorage.getItem("yusuke_titles_v1");
+      if(raw){
+        const obj = JSON.parse(raw);
+        if(obj && typeof obj === "object") state.inv = obj;
+      }
+    }catch(e){}
+  }
+  function saveInv(){
+    try{ localStorage.setItem("yusuke_titles_v1", JSON.stringify(state.inv)); }catch(e){}
+  }
+
+  function toast(title, body){
+    $("tTitle").textContent = title;
+    $("tBody").textContent = body;
+    $("toast").classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=> $("toast").classList.remove("show"), 1100);
+  }
+
+  function setMode(mode){
+    state.mode = mode;
+    const map = {easy:"イージー", normal:"ノーマル", hard:"ハード"};
+    $("modeBadge").innerHTML = `難易度：<b>${map[mode]||"ノーマル"}</b>`;
+    $("diffEasy").classList.toggle("primary", mode==="easy");
+    $("diffNormal").classList.toggle("primary", mode==="normal");
+    $("diffHard").classList.toggle("primary", mode==="hard");
+    buildPool();
+  }
+
+  function shuffle(a){
+    for(let i=a.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+
+  function buildPool(){
+    let items = BANK.slice();
+    if(state.mode==="easy") items = items.filter(x=>!x.hard);
+    if(state.mode==="hard"){
+      const hard = items.filter(x=>x.hard);
+      items = items.concat(hard).concat(hard);
+    }
+    state.pool = shuffle(items);
+  }
+
+  function fmtYen(n){ return "¥" + Number(n).toLocaleString("ja-JP") }
+
+  function updateTop(){
+    $("score").textContent = state.score;
+    $("time").innerHTML = `${state.t}<small>秒</small>`;
+    $("coin").textContent = state.coin;
+    $("owned").textContent = Object.keys(state.inv).length;
+  }
+
+  function nextQ(){
+    if(state.pool.length===0) buildPool();
+    state.cur = state.pool.pop();
+    state.qn++;
+    $("qNum").textContent = state.qn;
+    $("qText").textContent = state.cur.text;
+    $("qPrice").textContent = fmtYen(state.cur.price);
+    $("qType").textContent = state.cur.type;
+    $("qCtx").textContent = state.cur.ctx;
+  }
+
+  function pointsCorrect(){
+    const bonus = Math.min(12, Math.floor(state.streak/3)*2);
+    return 10 + bonus;
+  }
+
+  function answer(choice){
+    if(!state.running) return;
+    const q = state.cur;
+    const ok = (choice === q.decision);
+
+    if(ok){
+      state.ok++;
+      state.streak++;
+      state.maxStreak = Math.max(state.maxStreak, state.streak);
+      const add = pointsCorrect();
+      state.score += add;
+      // coin: base 1 + streak bonus every 2 streak
+      const coinAdd = 1 + (state.streak>=4 ? 1 : 0);
+      state.coin += coinAdd;
+      toast("✅ 正解 +" + add, q.why + `（コイン+${coinAdd}）`);
+    }else{
+      state.ng++;
+      state.streak = 0;
+      state.score -= 6;
+      toast("💥 ミス -6", "理由： " + q.why);
+    }
+    updateTop();
+    nextQ();
+  }
+
+  function skip(){
+    if(!state.running) return;
+    state.score -= 2;
+    state.streak = Math.max(0, state.streak - 1);
+    toast("⏭️ スキップ -2", "迷いは“置く”が勝ち。");
+    updateTop();
+    nextQ();
+  }
+
+  function tick(){
+    state.t--;
+    updateTop();
+    if(state.t<=0) endGame("時間切れ");
+  }
+
+  function startGame(){
+    state.running = true;
+    state.t = 60;
+    state.score = 0;
+    state.coin = 0;
+    state.streak = 0;
+    state.maxStreak = 0;
+    state.ok = 0;
+    state.ng = 0;
+    state.qn = 0;
+    buildPool();
+    $("qBox").style.display = "block";
+    $("endBox").style.display = "none";
+    nextQ();
+    clearInterval(state.timer);
+    state.timer = setInterval(tick, 1000);
+    updateTop();
+    toast("スタート！", "コインを集めて称号ガチャへ");
+  }
+
+  function endGame(reason){
+    state.running = false;
+    clearInterval(state.timer);
+    state.timer = null;
+
+    $("qBox").style.display = "none";
+    $("endBox").style.display = "block";
+
+    $("rScore").textContent = state.score;
+    $("rOk").textContent = state.ok;
+    $("rNg").textContent = state.ng;
+    $("rStreak").textContent = state.maxStreak;
+    $("rCoin").textContent = state.coin;
+
+    let tip = "固定費→大物→小物の順で判断すると迷いが減る。";
+    if(state.maxStreak >= 8) tip = "連続正解すごい。現実でも『24時間置く』『月割り』を仕組みにすると強い。";
+    if(state.ng > state.ok) tip = "ミス多め。『代替が家にある？』『予算オーバー？』の2問を追加すると勝率UP。";
+    if(state.score < 40) tip = "迷いが多いかも。固定費カットを最優先にすると一気に楽になる。";
+    $("endTip").innerHTML = `<b>終了：</b>${reason}<br><b>次の一手：</b>${tip}<br><b>ガチャ：</b>コインを貯めて10連（45）がお得。`;
+    updateTop();
+  }
+
+  // --- Gacha ---
+  function rollOne(){
+    // probabilities
+    let r = Math.random();
+    let rar = "R";
+    if(r < 0.06) rar = "SSR";
+    else if(r < 0.26) rar = "SR";
+    // choose from rarity
+    const pool = TITLES.filter(t=>t.rar===rar);
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+
+  function ensureInvCard(){
+    const inv = $("inv");
+    inv.innerHTML = "";
+    const keys = Object.keys(state.inv);
+    if(keys.length===0){
+      inv.innerHTML = `<div class="small" style="grid-column:1/-1">まだ称号がない。ゲーム→ガチャで獲得！</div>`;
+      return;
+    }
+    // sort by rarity then name
+    const order = {SSR:0, SR:1, R:2};
+    keys.sort((a,b)=>{
+      const A=state.inv[a], B=state.inv[b];
+      if(order[A.rar]!==order[B.rar]) return order[A.rar]-order[B.rar];
+      return a.localeCompare(b, "ja");
+    });
+    for(const name of keys){
+      const it = state.inv[name];
+      const c = rarityColor[it.rar];
+      const div = document.createElement("div");
+      div.className = "invCard";
+      div.innerHTML = `
+        <div class="invTop">
+          <b>${name}</b>
+          <span class="mini"><span style="display:inline-flex;align-items:center;gap:8px">
+            <i style="width:10px;height:10px;border-radius:999px;background:${c.dot};display:inline-block"></i>
+            ${c.label} × <span class="mono">${it.count}</span>
+          </span></span>
+        </div>
+        <div class="invDesc">${it.desc}</div>
+      `;
+      inv.appendChild(div);
+    }
+  }
+
+  function openOverlay(){
+    $("overlay").style.display = "flex";
+    $("overlay").setAttribute("aria-hidden","false");
+  }
+  function closeOverlay(){
+    $("overlay").style.display = "none";
+    $("overlay").setAttribute("aria-hidden","true");
+  }
+
+  function revealTitle(t){
+    const c = rarityColor[t.rar];
+    $("rarity").innerHTML = `<i style="background:${c.dot}"></i><span>${c.label}</span>`;
+    $("titleName").textContent = t.name;
+    $("titleDesc").textContent = t.desc;
+    const r = $("reveal");
+    r.classList.remove("show");
+    // delay for "animation"
+    setTimeout(()=> r.classList.add("show"), 220);
+  }
+
+  function addToInv(t){
+    if(!state.inv[t.name]){
+      state.inv[t.name] = {rar:t.rar, desc:t.desc, count:1};
+    }else{
+      state.inv[t.name].count += 1;
+    }
+    saveInv();
+    ensureInvCard();
+    updateTop();
+  }
+
+  function gachaOnce(){
+    if(state.coin < 5){
+      toast("コイン不足", "ガチャ1回=5コイン。もう一回プレイして稼ごう。");
+      return;
+    }
+    state.coin -= 5;
+    updateTop();
+    const t = rollOne();
+    addToInv(t);
+    openOverlay();
+    // fake suspense
+    $("reveal").classList.remove("show");
+    setTimeout(()=> revealTitle(t), 520);
+  }
+
+  function gachaTen(){
+    if(state.coin < 45){
+      toast("コイン不足", "10連=45コイン。まずはゲームで貯めよう。");
+      return;
+    }
+    state.coin -= 45;
+    updateTop();
+    // at least one SR+ guarantee
+    const results = [];
+    let gotSR = false;
+    for(let i=0;i<10;i++){
+      const t = rollOne();
+      if(t.rar!=="R") gotSR = true;
+      results.push(t);
+    }
+    if(!gotSR){
+      const pool = TITLES.filter(t=>t.rar==="SR");
+      results[9] = pool[Math.floor(Math.random()*pool.length)];
+    }
+    // show one-by-one
+    let i=0;
+    openOverlay();
+    $("btnAgain").disabled = true;
+    const showNext = () => {
+      const t = results[i];
+      addToInv(t);
+      $("reveal").classList.remove("show");
+      setTimeout(()=> revealTitle(t), 260);
+      i++;
+      if(i<10){
+        setTimeout(showNext, 880);
+      }else{
+        $("btnAgain").disabled = false;
+        toast("10連完了！", "所持称号を確認してね");
+      }
+    };
+    showNext();
+  }
+
+  function resetAll(){
+    // reset current run + coins, but keep inv
+    state.running=false;
+    clearInterval(state.timer);
+    state.timer=null;
+    state.t=60; state.score=0; state.coin=0; state.streak=0;
+    state.ok=0; state.ng=0; state.qn=0;
+    $("qBox").style.display = "none";
+    $("endBox").style.display = "none";
+    updateTop();
+    toast("リセット", "難易度を選んでスタート");
+  }
+
+  function clearInv(){
+    state.inv = {};
+    saveInv();
+    ensureInvCard();
+    updateTop();
+    toast("称号リセット", "所持称号を消したよ");
+  }
+
+  // wire
+  $("btnStart").addEventListener("click", startGame);
+  $("btnReset").addEventListener("click", resetAll);
+
+  $("btnBuy").addEventListener("click", ()=>answer("buy"));
+  $("btnStop").addEventListener("click", ()=>answer("stop"));
+  $("btnSkip").addEventListener("click", skip);
+
+  $("diffEasy").addEventListener("click", ()=>setMode("easy"));
+  $("diffNormal").addEventListener("click", ()=>setMode("normal"));
+  $("diffHard").addEventListener("click", ()=>setMode("hard"));
+
+  $("btnGacha1").addEventListener("click", gachaOnce);
+  $("btnGacha10").addEventListener("click", gachaTen);
+  $("btnClearInv").addEventListener("click", clearInv);
+
+  $("btnClose").addEventListener("click", closeOverlay);
+  $("btnAgain").addEventListener("click", ()=>{ closeOverlay(); gachaOnce(); });
+  $("overlay").addEventListener("click", (e)=>{ if(e.target === $("overlay")) closeOverlay(); });
+
+  // init
+  loadInv();
+  ensureInvCard();
+  setMode("normal");
+  updateTop();
+  resetAll();
+})();
+</script>
+
+<script>
+(() => {
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(()=>{});
+    });
+  }
+
+  let deferredPrompt = null;
+  const installBtn = document.getElementById("pwaInstallBtn");
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (installBtn) installBtn.style.display = "inline-flex";
+  });
+
+  async function doInstall(){
+    if(!deferredPrompt) return;
+    deferredPrompt.prompt();
+    try{ await deferredPrompt.userChoice; }catch(e){}
+    deferredPrompt = null;
+    if (installBtn) installBtn.style.display = "none";
+  }
+
+  if (installBtn) installBtn.addEventListener("click", doInstall);
+})();
+</script>
+
+</body>
+</html>
